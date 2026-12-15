@@ -84,7 +84,7 @@ function App() {
             <Header cartCount={cartCount} navigate={navigate} />
             <main key={normalizedPath}>
                 {pages[normalizedPath] || (
-                    <section className="page mx-auto max-w-[1000px] px-5">
+                    <section className="page mx-auto max-w-250 px-5">
                         <h1>Page not found</h1>
                         <button type="button" className="button" onClick={() => navigate("/")}>
                             Go home

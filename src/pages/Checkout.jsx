@@ -5,7 +5,7 @@ export function Checkout({ items, navigate, onPlaceOrder }) {
 
     if (items.length === 0) {
         return (
-            <section className="page mx-auto max-w-[1000px] px-5">
+            <section className="page mx-auto max-w-250 px-5">
                 <h1>Your cart is empty.</h1>
                 <RouteLink href="/menu" navigate={navigate} className="button">
                     Browse the menu
@@ -24,7 +24,7 @@ export function Checkout({ items, navigate, onPlaceOrder }) {
     }
 
     return (
-        <section className="page mx-auto max-w-[1000px] px-5">
+        <section className="page mx-auto max-w-250 px-5">
             <h1>Checkout</h1>
             <p className="page-intro">Enter your delivery details. This is a demo order and no payment will be taken.</p>
             <form onSubmit={handleSubmit} className="checkout-form">
