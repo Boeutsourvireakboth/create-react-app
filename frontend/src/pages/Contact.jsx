@@ -1,12 +1,27 @@
 import { useState } from "react";
+import { sendContactMessage } from "../api/menuApi";
 
 export function Contact({ content }) {
     const [sent, setSent] = useState(false);
+    const [submitting, setSubmitting] = useState(false);
+    const [error, setError] = useState("");
 
-    function handleSubmit(event) {
+    async function handleSubmit(event) {
         event.preventDefault();
-        setSent(true);
-        event.currentTarget.reset();
+        const form = event.currentTarget;
+        const submission = Object.fromEntries(new FormData(form).entries());
+        setSent(false);
+        setError("");
+        setSubmitting(true);
+        try {
+            await sendContactMessage(submission);
+            setSent(true);
+            form.reset();
+        } catch (submitError) {
+            setError(submitError.message || "We couldn't send your message. Please try again.");
+        } finally {
+            setSubmitting(false);
+        }
     }
 
     return (
@@ -55,6 +70,7 @@ export function Contact({ content }) {
                 <form className="contact-form" onSubmit={handleSubmit}>
                     <h2>Send a message</h2>
                     {sent && <p className="form-success" role="status">Thanks—we’ll get back to you soon.</p>}
+                    {error && <p className="form-error" role="alert">{error}</p>}
                     <div className="contact-form-row">
                         <label>
                             Name
@@ -78,7 +94,9 @@ export function Contact({ content }) {
                         Message
                         <textarea name="message" rows="5" required />
                     </label>
-                    <button type="submit" className="button">Send message <span aria-hidden="true">→</span></button>
+                    <button type="submit" className="button" disabled={submitting}>
+                        {submitting ? "Sending..." : "Send message"} <span aria-hidden="true">→</span>
+                    </button>
                 </form>
             </div>
         </section>

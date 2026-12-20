@@ -1,12 +1,28 @@
 import { useState } from "react";
 import { APP_CONFIG } from "../config/brand";
+import { requestReservation } from "../api/menuApi";
 
 export function Reservations() {
     const [confirmed, setConfirmed] = useState(false);
+    const [submitting, setSubmitting] = useState(false);
+    const [error, setError] = useState("");
 
-    function handleSubmit(event) {
+    async function handleSubmit(event) {
         event.preventDefault();
-        setConfirmed(true);
+        const form = event.currentTarget;
+        const submission = Object.fromEntries(new FormData(form).entries());
+        setConfirmed(false);
+        setError("");
+        setSubmitting(true);
+        try {
+            await requestReservation(submission);
+            setConfirmed(true);
+            form.reset();
+        } catch (submitError) {
+            setError(submitError.message || "We couldn't send your request. Please try again.");
+        } finally {
+            setSubmitting(false);
+        }
     }
 
     return (
@@ -45,8 +61,9 @@ export function Reservations() {
                             <p className="section-label">Find a table</p>
                             <h2>Book your visit</h2>
                         </div>
-                        {confirmed && <span className="form-success" role="status">Request received</span>}
+                        {confirmed && <span className="form-success" role="status">Request sent. The restaurant will confirm by email.</span>}
                     </div>
+                    {error && <p className="form-error" role="alert">{error}</p>}
                     <div className="reservation-fields">
                         <label>
                             Date
@@ -80,7 +97,9 @@ export function Reservations() {
                         Email
                         <input name="email" type="email" autoComplete="email" required />
                     </label>
-                    <button type="submit" className="button">Request table <span aria-hidden="true">→</span></button>
+                    <button type="submit" className="button" disabled={submitting}>
+                        {submitting ? "Sending..." : "Request table"} <span aria-hidden="true">→</span>
+                    </button>
                 </form>
             </div>
         </section>

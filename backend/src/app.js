@@ -4,10 +4,12 @@ import express from "express";
 import path from "node:path";
 import { authRouter } from "./routes/authRoutes.js";
 import { menuRouter } from "./routes/menuRoutes.js";
+import { websiteSubmissionRouter } from "./routes/websiteSubmissionRoutes.js";
 import { uploadRoot } from "./config/imageStorage.js";
 import { HttpError } from "./utils/httpError.js";
 
 const app = express();
+app.set("trust proxy", 1);
 const allowedOrigins = (process.env.FRONTEND_ORIGINS || "http://localhost:5173")
     .split(",")
     .map((origin) => origin.trim())
@@ -30,6 +32,7 @@ app.use("/uploads", express.static(path.resolve(uploadRoot), { maxAge: "1d" }));
 
 app.get("/api/health", (_req, res) => res.json({ status: "ok" }));
 app.use("/api/admin", authRouter);
+app.use("/api", websiteSubmissionRouter);
 app.use("/api", menuRouter);
 
 app.use((req, _res, next) => {

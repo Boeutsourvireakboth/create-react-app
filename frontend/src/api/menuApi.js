@@ -42,6 +42,20 @@ export function getSiteContent() {
     return request("/api/site-content");
 }
 
+export function sendContactMessage(submission) {
+    return request("/api/contact", {
+        method: "POST",
+        body: JSON.stringify(submission),
+    });
+}
+
+export function requestReservation(submission) {
+    return request("/api/reservations", {
+        method: "POST",
+        body: JSON.stringify(submission),
+    });
+}
+
 export function getActivity() {
     return request("/api/activity");
 }

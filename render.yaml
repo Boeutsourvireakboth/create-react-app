@@ -23,3 +23,9 @@ services:
         value: none
       - key: FRONTEND_ORIGINS
         value: https://create-react-app-seven-psi-78.vercel.app
+      - key: RESEND_API_KEY
+        sync: false
+      - key: RESEND_FROM_EMAIL
+        sync: false
+      - key: RESTAURANT_NOTIFY_EMAIL
+        sync: false

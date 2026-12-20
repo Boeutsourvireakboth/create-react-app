@@ -77,3 +77,13 @@ Local uploads are stored in `backend/public/uploads`. For production, set `IMAGE
 5. Free services have usage limits and may sleep when idle. Production image uploads also need persistent storage: set up Cloudinary and configure `IMAGE_STORAGE=cloudinary` plus its credentials on the API host.
 
 The initial admin is seeded only if that username does not already exist. Changing the environment password later will not reset an existing database account.
+
+### Contact and reservation email notifications
+
+The public contact and reservation forms send notifications through Resend's HTTPS API, which works on Render's Free plan. Create a Resend account, verify a sending domain, and create an API key. In the Render API service's environment variables, set:
+
+- `RESEND_API_KEY` — a secret API key from Resend.
+- `RESEND_FROM_EMAIL` — an email address on the domain you verified in Resend.
+- `RESTAURANT_NOTIFY_EMAIL` — the restaurant inbox that should receive submissions.
+
+Keep the API key private and enter it only in Render. The recipient can be a Gmail address. The API returns an error to the visitor if email delivery is not configured or fails; it does not display a false success message.
