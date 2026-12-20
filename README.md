@@ -17,3 +17,29 @@ You can also try [the experimental native React Compiler support in plugin-react
 ## Expanding the Oxlint configuration
 
 If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+# The F&B Restaurant
+
+## Development
+
+Run the website and local menu API together:
+
+```bash
+npm run dev
+```
+
+- Website: `http://localhost:5173`
+- Admin dashboard: `http://localhost:5173/admin`
+- API: `http://localhost:3001/api`
+
+## Admin login
+
+- Username: `admin`
+- Password: `123`
+
+Change the default credentials with `ADMIN_PASSWORD` and `ADMIN_USERNAME` before exposing the app outside a trusted local environment. The requested password `123` is weak and should only be used for local testing.
+
+Menu items and recent activity are stored in `data/menu.json`. Uploaded images are saved in `public/uploads`.
+
+## Menu organization
+
+Manage food and drink categories separately from the dashboard's **Categories** section. Categories with assigned items cannot be deleted until those items are reassigned. Food items can also have optional special labels; the public menu uses those labels for its highlights and card badges.

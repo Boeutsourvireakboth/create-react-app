@@ -1,0 +1,235 @@
+{
+  "items": [
+    {
+      "id": "test-fresh-lime-soda",
+      "name": "Fresh Lime Soda",
+      "khmerName": "??????????????????",
+      "price": 3.75,
+      "description": "Fresh lime, sparkling soda, and a little cane sugar, served chilled.",
+      "image": "https://images.unsplash.com/photo-1513558161293-cdaf765edfd7?auto=format&fit=crop&w=900&q=85",
+      "category": "Soft Drinks",
+      "menuType": "Drinks",
+      "specialLabels": [
+        "Popular Choice"
+      ],
+      "status": "Available",
+      "additionalInfo": "Non-alcoholic.",
+      "statusChangedAt": "2026-12-20T03:15:05.107Z"
+    },
+    {
+      "id": "test-iced-khmer-coffee",
+      "name": "Iced Khmer Coffee",
+      "khmerName": "????????????????",
+      "price": 3.5,
+      "description": "Strong local coffee poured over ice with a touch of sweet condensed milk.",
+      "image": "https://images.unsplash.com/photo-1461023058943-07fcbe16d735?auto=format&fit=crop&w=900&q=85",
+      "category": "Coffee",
+      "menuType": "Drinks",
+      "specialLabels": [
+        "Best Selling",
+        "New Arrival"
+      ],
+      "status": "Available",
+      "additionalInfo": "Contains dairy.",
+      "statusChangedAt": "2026-12-20T02:59:25.142Z"
+    },
+    {
+      "id": "test-khmer-fish-amok",
+      "name": "Khmer Fish Amok",
+      "khmerName": "??????????",
+      "price": 12.5,
+      "description": "A fragrant Khmer curry with coconut, lemongrass, and fresh herbs.",
+      "image": "https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=900&q=85",
+      "category": "Khmer Food",
+      "menuType": "Food",
+      "specialLabels": [
+        "Chef's Recommendation",
+        "Khmer Food"
+      ],
+      "status": "Available",
+      "additionalInfo": "Contains fish and coconut.",
+      "statusChangedAt": "2026-12-20T02:59:25.132Z"
+    },
+    {
+      "id": "item-01",
+      "name": "Pizza",
+      "khmerName": "ភីហ្សា",
+      "price": 4.99,
+      "description": "hi",
+      "image": "/uploads/8a01be4f-835b-4368-b3bd-2aae497ac6a1.jpg",
+      "category": "Mains",
+      "status": "Available",
+      "additionalInfo": ""
+    },
+    {
+      "id": "garden-flatbread",
+      "name": "Garden Flatbread",
+      "khmerName": "",
+      "price": 16,
+      "description": "Tomatoes, ricotta, basil, and chili honey.",
+      "image": "https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=900&q=85",
+      "category": "Mains",
+      "status": "Available",
+      "additionalInfo": ""
+    },
+    {
+      "id": "crispy-chicken",
+      "name": "Crispy Chicken Sandwich",
+      "khmerName": "",
+      "price": 15,
+      "description": "Crispy chicken, slaw, pickles, and lemon mayo.",
+      "image": "https://images.unsplash.com/photo-1606755962773-d324e0a13086?auto=format&fit=crop&w=900&q=85",
+      "category": "Mains",
+      "status": "Available",
+      "additionalInfo": ""
+    },
+    {
+      "id": "green-goddess-bowl",
+      "name": "Green Goddess Bowl",
+      "khmerName": "",
+      "price": 14,
+      "description": "Avocado, grains, cucumber, herbs, and green dressing.",
+      "image": "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=900&q=85",
+      "category": "Bowls",
+      "status": "Available",
+      "additionalInfo": ""
+    },
+    {
+      "id": "sunday-rigatoni",
+      "name": "Sunday Rigatoni",
+      "khmerName": "",
+      "price": 18,
+      "description": "Pasta with tomato sauce, parmesan, and basil.",
+      "image": "https://images.unsplash.com/photo-1473093295043-cdd812d0e601?auto=format&fit=crop&w=900&q=85",
+      "category": "Mains",
+      "status": "Available",
+      "additionalInfo": ""
+    },
+    {
+      "id": "crispy-potatoes",
+      "name": "Crispy Potatoes",
+      "khmerName": "",
+      "price": 7,
+      "description": "Golden potatoes with rosemary salt and garlic aioli.",
+      "image": "https://images.unsplash.com/photo-1518013431117-eb1465fa5752?auto=format&fit=crop&w=900&q=85",
+      "category": "Sides",
+      "status": "Available",
+      "additionalInfo": ""
+    },
+    {
+      "id": "brown-butter-cookie",
+      "name": "Chocolate Chip Cookie",
+      "khmerName": "",
+      "price": 5,
+      "description": "A warm cookie with chocolate chunks and sea salt.",
+      "image": "https://images.unsplash.com/photo-1499636136210-6f4ee915583e?auto=format&fit=crop&w=900&q=85",
+      "category": "Desserts",
+      "status": "Available",
+      "additionalInfo": ""
+    }
+  ],
+  "activity": [
+    {
+      "id": "993528ea-7b85-45de-8053-1189bfc62ee1",
+      "type": "Updated",
+      "name": "Fresh Lime Soda",
+      "category": "Soft Drinks",
+      "actor": "Restaurant Admin",
+      "time": "2026-12-20T03:15:05.107Z"
+    },
+    {
+      "id": "d7fe1963-4af5-4040-bc1e-8082396ce3f8",
+      "type": "Updated",
+      "name": "Fresh Lime Soda",
+      "category": "Soft Drinks",
+      "actor": "Restaurant Admin",
+      "time": "2026-12-20T03:15:02.686Z"
+    },
+    {
+      "id": "0d93e3fb-1821-4e05-9c74-472001c3022a",
+      "type": "Updated",
+      "name": "Fresh Lime Soda",
+      "category": "Soft Drinks",
+      "actor": "Restaurant Admin",
+      "time": "2026-12-20T03:14:49.196Z"
+    },
+    {
+      "id": "cb31d710-3365-49b0-99f5-071860bf8c0b",
+      "type": "Updated",
+      "name": "Fresh Lime Soda",
+      "category": "Soft Drinks",
+      "actor": "Restaurant Admin",
+      "time": "2026-12-20T03:14:48.525Z"
+    },
+    {
+      "id": "41e927e3-99b8-4bf2-8aab-89ff1f7e4493",
+      "type": "Updated",
+      "name": "Fresh Lime Soda",
+      "category": "Soft Drinks",
+      "actor": "Restaurant Admin",
+      "time": "2026-12-20T03:14:47.820Z"
+    },
+    {
+      "id": "f6a9e6dc-ce76-4df9-b3bd-1c17c5e0eb8b",
+      "type": "Updated",
+      "name": "Fresh Lime Soda",
+      "category": "Soft Drinks",
+      "actor": "Restaurant Admin",
+      "time": "2026-12-20T03:14:44.236Z"
+    },
+    {
+      "id": "0bb014eb-5549-403a-aa7e-7bb3127dbecb",
+      "type": "Created",
+      "name": "Fresh Lime Soda",
+      "category": "Soft Drinks",
+      "actor": "Restaurant Admin",
+      "time": "2026-12-20T02:59:25.148Z"
+    },
+    {
+      "id": "58c215aa-2b80-4967-a035-cd6c86949a3f",
+      "type": "Created",
+      "name": "Iced Khmer Coffee",
+      "category": "Coffee",
+      "actor": "Restaurant Admin",
+      "time": "2026-12-20T02:59:25.142Z"
+    },
+    {
+      "id": "93c83309-bf81-45a7-9d3d-a89a6bb4ba8a",
+      "type": "Created",
+      "name": "Khmer Fish Amok",
+      "category": "Khmer Food",
+      "actor": "Restaurant Admin",
+      "time": "2026-12-20T02:59:25.132Z"
+    },
+    {
+      "id": "0aa6c34e-e748-4df5-9e3c-3b33561d974d",
+      "type": "Updated",
+      "name": "Pizza",
+      "time": "2026-12-20T02:32:13.941Z"
+    },
+    {
+      "id": "ba7cdfb4-693a-446a-8972-b72cc5661291",
+      "type": "Updated",
+      "name": "Pizza",
+      "time": "2026-12-20T02:32:13.359Z"
+    },
+    {
+      "id": "caa428ad-4690-41b1-9a6d-55368f9e5f57",
+      "type": "Created",
+      "name": "Pizza",
+      "time": "2026-12-20T01:49:18.506Z"
+    },
+    {
+      "id": "23296f8e-0a93-40c7-b423-75fcab9c6ffe",
+      "type": "Deleted",
+      "name": "Admin Test",
+      "time": "2026-12-20T01:42:49.955Z"
+    },
+    {
+      "id": "6360cc9a-1a5c-461f-8eb8-969211c44171",
+      "type": "Created",
+      "name": "Admin Test",
+      "time": "2026-12-20T01:42:49.917Z"
+    }
+  ]
+}

@@ -1,4 +1,4 @@
-export function RouteLink({ href, navigate, className = "", children }) {
+export function RouteLink({ href, navigate, className = "", children, ...linkAttributes }) {
     function handleClick(event) {
         if (
             event.button !== 0 ||
@@ -15,7 +15,7 @@ export function RouteLink({ href, navigate, className = "", children }) {
     }
 
     return (
-        <a href={href} className={className} onClick={handleClick}>
+        <a href={href} className={className} {...linkAttributes} onClick={handleClick}>
             {children}
         </a>
     );

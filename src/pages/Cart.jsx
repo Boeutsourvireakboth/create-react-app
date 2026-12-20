@@ -16,33 +16,38 @@ export function Cart({ items, navigate, onQuantityChange, onRemove }) {
                     </RouteLink>
                 </div>
             ) : (
-                <div className="simple-card">
-                    {items.map((item) => (
-                        <div key={item.id} className="cart-row">
-                            <strong>{item.name}</strong>
-                            <div className="quantity-controls">
-                                <button
-                                    type="button"
-                                    aria-label={`Remove one ${item.name}`}
-                                    onClick={() => onQuantityChange(item.id, -1)}
-                                >
-                                    −
-                                </button>
-                                <span>{item.quantity}</span>
-                                <button
-                                    type="button"
-                                    aria-label={`Add one ${item.name}`}
-                                    onClick={() => onQuantityChange(item.id, 1)}
-                                >
-                                    +
-                                </button>
+                <div className="cart-layout">
+                    <div className="cart-items">
+                        {items.map((item) => (
+                            <div key={item.id} className="cart-row">
+                                <img src={item.image} alt="" />
+                                <div className="cart-item-info">
+                                    <strong>{item.name}</strong>
+                                    <button type="button" className="remove-button" onClick={() => onRemove(item.id)}>
+                                        Remove
+                                    </button>
+                                </div>
+                                <div className="quantity-controls">
+                                    <button
+                                        type="button"
+                                        aria-label={`Remove one ${item.name}`}
+                                        onClick={() => onQuantityChange(item.id, -1)}
+                                    >
+                                        −
+                                    </button>
+                                    <span>{item.quantity}</span>
+                                    <button
+                                        type="button"
+                                        aria-label={`Add one ${item.name}`}
+                                        onClick={() => onQuantityChange(item.id, 1)}
+                                    >
+                                        +
+                                    </button>
+                                </div>
+                                <span className="cart-line-price">${(item.price * item.quantity).toFixed(2)}</span>
                             </div>
-                            <button type="button" className="remove-button" onClick={() => onRemove(item.id)}>
-                                Remove
-                            </button>
-                            <span>${(item.price * item.quantity).toFixed(2)}</span>
-                        </div>
-                    ))}
+                        ))}
+                    </div>
                     <div className="order-summary">
                         <div className="summary-row"><span>Subtotal</span><span>${subtotal.toFixed(2)}</span></div>
                         <div className="summary-row"><span>Delivery</span><span>${delivery.toFixed(2)}</span></div>

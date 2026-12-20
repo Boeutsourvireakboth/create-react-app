@@ -2,11 +2,23 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Order fresh, feel-good food from Basil & Board. Browse our menu and get your neighborhood favorites delivered." />
-    <meta name="theme-color" content="#fff7ed" />
-    <title>Basil &amp; Board — Good food, good mood</title>
+    <meta name="description" content="The F&B Restaurant — explore our food and drink menu, book a table, and visit us in Siem Reap." />
+    <meta name="theme-color" content="#26382f" />
+    <script>
+      window.APP_CONFIG = Object.freeze({
+        appName: "The F&B Restaurant",
+        restaurantName: "The F&B Restaurant",
+        favicon: "/favicon.svg"
+      });
+      document.title = window.APP_CONFIG.appName;
+      const favicon = document.createElement("link");
+      favicon.rel = "icon";
+      favicon.type = "image/svg+xml";
+      favicon.href = window.APP_CONFIG.favicon;
+      document.head.appendChild(favicon);
+    </script>
+    <title>The F&amp;B Menu</title>
   </head>
   <body>
     <div id="root"></div>

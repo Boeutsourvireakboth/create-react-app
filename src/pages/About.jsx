@@ -1,4 +1,5 @@
 import { RouteLink } from "../components/RouteLink";
+import { APP_CONFIG } from "../config/brand";
 
 export function About({ navigate }) {
     return (
@@ -12,7 +13,7 @@ export function About({ navigate }) {
                     <p className="section-label">Our story</p>
                     <h1>Good food, made close to home.</h1>
                     <p>
-                        Basil &amp; Board is a neighborhood kitchen serving fresh, simple meals.
+                        {APP_CONFIG.restaurantName} is a neighborhood restaurant serving Asian and Western favorites.
                     </p>
                     <p>
                         We prepare our food daily and choose local ingredients whenever we can. Thanks for supporting a local business.
