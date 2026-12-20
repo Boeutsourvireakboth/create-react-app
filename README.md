@@ -72,8 +72,8 @@ Local uploads are stored in `backend/public/uploads`. For production, set `IMAGE
 
 1. Push the repository to GitHub.
 2. On Vercel, use the repository root as the project root. The root `vercel.json` builds the frontend workspace into `frontend/dist` and rewrites client-side routes such as `/admin` to the app. Alternatively, set the project root to `frontend`, use `npm run build` and `dist`, and retain `frontend/vercel.json` for route rewrites.
-3. Deploy the API from the repository root on a Node.js host. Use `npm install` to install workspace dependencies and `npm start` as the start command.
-4. Set Vercel's `VITE_API_BASE_URL` to the deployed backend origin without `/api`, then redeploy the frontend. Configure the API host with `NODE_ENV=production`, `DATABASE_URL` (or the `DB_*` settings), `DB_SSL=true` if required, `ADMIN_USERNAME`, a unique `ADMIN_PASSWORD` of at least 12 characters, a random `JWT_SECRET` of at least 32 characters, `FRONTEND_ORIGINS` set to the frontend origin, and Cloudinary credentials with `IMAGE_STORAGE=cloudinary`.
-5. For reliable admin cookies, use frontend and API hostnames under the same custom domain with `COOKIE_SAME_SITE=lax`. For cross-site hosts, use `COOKIE_SAME_SITE=none`; production cookies are Secure, but some browsers may restrict third-party cookies.
+3. For a free API + MySQL setup, create a MySQL-compatible TiDB Cloud Starter instance and a Render web service from this repository. Render detects `render.yaml`; enter the TiDB `DATABASE_URL` and your chosen admin username/password in Render's environment-variable prompts. The blueprint generates `JWT_SECRET` and configures the API for the Vercel website.
+4. In Vercel, set `VITE_API_BASE_URL` to the Render API origin without `/api`, then redeploy the frontend. Configure the API host with `DB_SSL=true` for TiDB. A fresh database seeds the admin credentials from Render; changing the environment password later does not reset an existing database account.
+5. Free services have usage limits and may sleep when idle. Production image uploads also need persistent storage: set up Cloudinary and configure `IMAGE_STORAGE=cloudinary` plus its credentials on the API host.
 
 The initial admin is seeded only if that username does not already exist. Changing the environment password later will not reset an existing database account.
