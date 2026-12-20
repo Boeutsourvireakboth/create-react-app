@@ -1,0 +1,9 @@
+{
+  "name": "@the-fb-restaurant/shared",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "exports": {
+    ".": "./siteContent.js"
+  }
+}

@@ -5,8 +5,15 @@ import {
     deleteCategory,
     deleteMenuItem,
     getCategories,
+    getLabels,
+    getSiteContent,
     getActivity,
     getMenuItems,
+    adminLogout,
+    createLabel,
+    updateLabel,
+    deleteLabel,
+    updateSiteContent,
     restoreMenuItem,
     updateMenuItem,
     updateCategory,
@@ -14,6 +21,7 @@ import {
 } from "../api/menuApi";
 import { APP_CONFIG } from "../config/brand";
 import { MENU_LABELS, MENU_TYPES } from "../config/menuOptions";
+import { DEFAULT_SITE_CONTENT } from "@the-fb-restaurant/shared";
 
 const emptyForm = {
     id: "",
@@ -84,9 +92,11 @@ function timeSinceSync(timestamp) {
     return minutes < 1 ? "Synced just now" : `Synced ${minutes} min ago`;
 }
 
-export function AdminDashboard({ navigate }) {
+export function AdminDashboard({ navigate, onSessionEnd }) {
     const [items, setItems] = useState([]);
     const [categories, setCategories] = useState([]);
+    const [labels, setLabels] = useState([]);
+    const [siteContent, setSiteContent] = useState(DEFAULT_SITE_CONTENT);
     const [activity, setActivity] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
@@ -104,6 +114,10 @@ export function AdminDashboard({ navigate }) {
     const [deleting, setDeleting] = useState(null);
     const [categoryEditor, setCategoryEditor] = useState(null);
     const [categoryError, setCategoryError] = useState("");
+    const [labelEditor, setLabelEditor] = useState(null);
+    const [labelError, setLabelError] = useState("");
+    const [settingsSaving, setSettingsSaving] = useState(false);
+    const [settingsError, setSettingsError] = useState("");
     const [deletingCategory, setDeletingCategory] = useState(null);
     const [form, setForm] = useState(emptyForm);
     const [saving, setSaving] = useState(false);
@@ -121,12 +135,14 @@ export function AdminDashboard({ navigate }) {
 
     useEffect(() => {
         let mounted = true;
-        Promise.all([getMenuItems(), getActivity(), getCategories()])
-            .then(([nextItems, nextActivity, nextCategories]) => {
+        Promise.all([getMenuItems(), getActivity(), getCategories(), getLabels(), getSiteContent()])
+            .then(([nextItems, nextActivity, nextCategories, nextLabels, nextContent]) => {
                 if (!mounted) return;
                 setItems(nextItems);
                 setActivity(nextActivity);
                 setCategories(nextCategories);
+                setLabels(nextLabels);
+                setSiteContent(nextContent);
                 setLastSynced(new Date());
                 setError("");
             })
@@ -201,10 +217,12 @@ export function AdminDashboard({ navigate }) {
         if (showLoading) setLoading(true);
         setError("");
         try {
-            const [nextItems, nextActivity, nextCategories] = await Promise.all([getMenuItems(), getActivity(), getCategories()]);
+            const [nextItems, nextActivity, nextCategories, nextLabels, nextContent] = await Promise.all([getMenuItems(), getActivity(), getCategories(), getLabels(), getSiteContent()]);
             setItems(nextItems);
             setActivity(nextActivity);
             setCategories(nextCategories);
+            setLabels(nextLabels);
+            setSiteContent(nextContent);
             setLastSynced(new Date());
         } catch (loadError) {
             setError(loadError.message);
@@ -375,20 +393,59 @@ export function AdminDashboard({ navigate }) {
         }
     }
 
-    async function logout() {
-        const token = sessionStorage.getItem("adminToken");
+    async function handleLabelSubmit(event) {
+        event.preventDefault();
+        setLabelError("");
         try {
-            if (token) {
-                await fetch("/api/admin/logout", {
-                    method: "POST",
-                    headers: { Authorization: `Bearer ${token}` },
-                });
+            if (labelEditor.id) {
+                await updateLabel(labelEditor.id, labelEditor);
+                setNotice(`${labelEditor.name} label updated.`);
+            } else {
+                await createLabel(labelEditor);
+                setNotice(`${labelEditor.name} label added.`);
             }
+            setLabelEditor(null);
+            await refreshData();
+        } catch (saveError) {
+            setLabelError(saveError.message);
+        }
+    }
+
+    async function handleLabelDelete(label) {
+        try {
+            await deleteLabel(label.id);
+            setNotice(`${label.name} label deleted.`);
+            await refreshData();
+        } catch (deleteError) {
+            setLabelError(deleteError.message);
+        }
+    }
+
+    async function handleSettingsSubmit(event) {
+        event.preventDefault();
+        setSettingsSaving(true);
+        setSettingsError("");
+        try {
+            const updated = await updateSiteContent(siteContent);
+            setSiteContent(updated);
+            setNotice("Website content saved.");
+        } catch (saveError) {
+            setSettingsError(saveError.message);
         } finally {
+            setSettingsSaving(false);
+        }
+    }
+
+    async function logout() {
+        try {
+            await adminLogout();
+            onSessionEnd?.();
             sessionStorage.removeItem("adminToken");
             sessionStorage.removeItem("adminSession");
             sessionStorage.removeItem("adminName");
             navigate("/admin/login");
+        } catch (logoutError) {
+            setError(`Could not sign out: ${logoutError.message}`);
         }
     }
 
@@ -467,6 +524,12 @@ export function AdminDashboard({ navigate }) {
                     <button type="button" className={view === "categories" ? "active" : ""} onClick={() => { setView("categories"); setSidebarOpen(false); }}>
                         <i aria-hidden="true">▦</i><span className="admin-nav-label">Categories</span><span>{categories.length}</span>
                     </button>
+                    <button type="button" className={view === "labels" ? "active" : ""} onClick={() => { setView("labels"); setSidebarOpen(false); }}>
+                        <i aria-hidden="true">✦</i><span className="admin-nav-label">Special labels</span><span>{labels.length}</span>
+                    </button>
+                    <button type="button" className={view === "settings" ? "active" : ""} onClick={() => { setView("settings"); setSidebarOpen(false); }}>
+                        <i aria-hidden="true">⚙</i><span className="admin-nav-label">Website settings</span>
+                    </button>
                 </nav>
                 <div className="admin-sidebar-footer">
                     <span className="admin-avatar">{adminName.slice(0, 2).toUpperCase()}</span>
@@ -490,7 +553,7 @@ export function AdminDashboard({ navigate }) {
                         aria-label={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}
                         onClick={() => setSidebarCollapsed((collapsed) => !collapsed)}
                     >☰</button>
-                    <div className="admin-breadcrumb"><small>{APP_CONFIG.appName}</small><strong>{view === "overview" ? "Overview" : view === "categories" ? "Categories" : "Menu items"}</strong></div>
+                    <div className="admin-breadcrumb"><small>{APP_CONFIG.appName}</small><strong>{view === "overview" ? "Overview" : view === "categories" ? "Categories" : view === "labels" ? "Special labels" : view === "settings" ? "Website settings" : "Menu items"}</strong></div>
                     <label className="admin-global-search">
                         <span aria-hidden="true">⌕</span>
                         <input
@@ -714,6 +777,61 @@ export function AdminDashboard({ navigate }) {
                                 ))}
                             </div>
                         </>
+                    ) : view === "labels" ? (
+                        <>
+                            <div className="admin-page-heading">
+                                <div><p>Menu organization</p><h1>Special labels</h1><span>Manage the badges that highlight dishes on the customer menu.</span></div>
+                                <button type="button" className="admin-primary" onClick={() => { setLabelError(""); setLabelEditor({ id: "", name: "", badge: "" }); }}><span aria-hidden="true">+</span> Add label</button>
+                            </div>
+                            <section className="admin-panel">
+                                <div className="admin-panel-heading"><div><small>Menu highlights</small><h2>{labels.length} label{labels.length === 1 ? "" : "s"}</h2></div></div>
+                                <div className="admin-category-list">
+                                    {labels.map((label) => {
+                                        const itemCount = items.filter((item) => itemLabels(item).includes(label.name)).length;
+                                        return (
+                                            <div className="admin-category-row" key={label.id}>
+                                                <div><strong>{label.name}</strong><small>Badge: {label.badge} · {itemCount} menu item{itemCount === 1 ? "" : "s"}</small></div>
+                                                <button type="button" onClick={() => { setLabelError(""); setLabelEditor({ ...label }); }}>Edit</button>
+                                                <button type="button" disabled={itemCount > 0} title={itemCount ? "Remove this label from menu items before deleting it." : "Delete label"} onClick={() => handleLabelDelete(label)}>Delete</button>
+                                            </div>
+                                        );
+                                    })}
+                                    {!labels.length && <p className="admin-empty">No special labels yet. Add one to highlight menu items.</p>}
+                                </div>
+                                {labelError && <p className="drawer-error" role="alert">{labelError}</p>}
+                            </section>
+                        </>
+                    ) : view === "settings" ? (
+                        <>
+                            <div className="admin-page-heading">
+                                <div><p>Customer website</p><h1>Website content</h1><span>Update the home, about, and contact page details.</span></div>
+                            </div>
+                            <section className="admin-panel admin-settings-panel">
+                                <form onSubmit={handleSettingsSubmit}>
+                                    {settingsError && <p className="drawer-error" role="alert">{settingsError}</p>}
+                                    {[
+                                        ["homeHeadline", "Home headline", "text"],
+                                        ["homeIntro", "Home introduction", "textarea"],
+                                        ["openingNote", "Opening note", "text"],
+                                        ["todaySpecial", "Featured special", "text"],
+                                        ["aboutLead", "About headline", "text"],
+                                        ["aboutIntro", "About introduction", "textarea"],
+                                        ["aboutStory", "About story", "textarea"],
+                                        ["contactAddress", "Contact address", "textarea"],
+                                        ["contactHours", "Opening hours", "textarea"],
+                                        ["contactEmail", "Contact email", "email"],
+                                        ["contactPhone", "Contact phone", "tel"],
+                                    ].map(([key, label, type]) => (
+                                        <label key={key}>{label}
+                                            {type === "textarea"
+                                                ? <textarea rows="3" maxLength={2000} value={siteContent[key]} onChange={(event) => setSiteContent({ ...siteContent, [key]: event.target.value })} required />
+                                                : <input type={type} maxLength={2000} value={siteContent[key]} onChange={(event) => setSiteContent({ ...siteContent, [key]: event.target.value })} required />}
+                                        </label>
+                                    ))}
+                                    <button type="submit" className="admin-primary" disabled={settingsSaving}>{settingsSaving ? "Saving…" : "Save website content"}</button>
+                                </form>
+                            </section>
+                        </>
                     ) : (
                         <>
                             <div className="admin-page-heading">
@@ -792,19 +910,19 @@ export function AdminDashboard({ navigate }) {
                             <label>Dietary &amp; allergen notes <span>Optional, but helpful to guests</span><textarea rows="2" value={form.additionalInfo} onChange={(event) => setForm({ ...form, additionalInfo: event.target.value })} placeholder="e.g. vegetarian, contains peanuts" /></label>
                             <fieldset className="admin-special-labels">
                                 <legend>Special Labels <span>Optional · choose any that apply</span></legend>
-                                <div>{MENU_LABELS.map(({ value }) => (
-                                    <label key={value}>
+                                <div>{labels.map(({ id, name }) => (
+                                    <label key={id}>
                                         <input
                                             type="checkbox"
-                                            checked={form.specialLabels.includes(value)}
+                                            checked={form.specialLabels.includes(name)}
                                             onChange={(event) => setForm((current) => ({
                                                 ...current,
                                                 specialLabels: event.target.checked
-                                                    ? [...current.specialLabels, value]
-                                                    : current.specialLabels.filter((label) => label !== value),
+                                                    ? [...current.specialLabels, name]
+                                                    : current.specialLabels.filter((label) => label !== name),
                                             }))}
                                         />
-                                        <span>{value}</span>
+                                        <span>{name}</span>
                                     </label>
                                 ))}</div>
                             </fieldset>
@@ -831,6 +949,20 @@ export function AdminDashboard({ navigate }) {
                             <label>Menu group<select value={categoryEditor.type} onChange={(event) => setCategoryEditor({ ...categoryEditor, type: event.target.value })}>{MENU_TYPES.map((type) => <option key={type}>{type}</option>)}</select></label>
                             {categoryEditor.id && <p className="category-edit-note">Existing menu items will be updated to use the new category name.</p>}
                             <div className="admin-drawer-actions"><button type="button" onClick={() => setCategoryEditor(null)}>Cancel</button><button type="submit" className="admin-primary">{categoryEditor.id ? "Save category" : "Add category"}</button></div>
+                        </form>
+                    </section>
+                </div>
+            )}
+
+            {labelEditor && (
+                <div className="admin-modal-backdrop" role="presentation">
+                    <section className="admin-category-dialog" role="dialog" aria-modal="true" aria-labelledby="label-dialog-title">
+                        <form onSubmit={handleLabelSubmit}>
+                            <header><div><p>Menu highlights</p><h2 id="label-dialog-title">{labelEditor.id ? "Edit label" : "Add a label"}</h2></div><button type="button" aria-label="Close label form" onClick={() => setLabelEditor(null)}>×</button></header>
+                            {labelError && <p className="drawer-error" role="alert">{labelError}</p>}
+                            <label>Label name<input autoFocus required maxLength={120} value={labelEditor.name} onChange={(event) => setLabelEditor({ ...labelEditor, name: event.target.value })} /></label>
+                            <label>Badge text<input required maxLength={80} value={labelEditor.badge} onChange={(event) => setLabelEditor({ ...labelEditor, badge: event.target.value })} placeholder="Shown on the menu card" /></label>
+                            <div className="admin-drawer-actions"><button type="button" onClick={() => setLabelEditor(null)}>Cancel</button><button type="submit" className="admin-primary">{labelEditor.id ? "Save label" : "Add label"}</button></div>
                         </form>
                     </section>
                 </div>

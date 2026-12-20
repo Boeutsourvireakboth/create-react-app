@@ -15,10 +15,10 @@ export function AdminLogin({ navigate }) {
         setLoading(true);
         setError("");
         try {
-            const token = await adminLogin(username, password);
-            window.sessionStorage.setItem("adminToken", token);
+            const { admin } = await adminLogin(username, password);
+            window.sessionStorage.removeItem("adminToken");
             window.sessionStorage.setItem("adminSession", "true");
-            window.sessionStorage.setItem("adminName", username === "admin" ? "Admin" : username);
+            window.sessionStorage.setItem("adminName", admin.username);
             navigate("/admin");
         } catch (loginError) {
             setError(loginError.message);

@@ -1,45 +1,79 @@
-# React + Vite
-
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
-
-Currently, two official plugins are available:
-
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
-
-## React Compiler
-
-The React Compiler is enabled on this template. See [this documentation](https://react.dev/learn/react-compiler) for more information.
-
-Note: This will impact Vite dev & build performances.
-You can also try [the experimental native React Compiler support in plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react/README.md#rust-react-compiler) by using `compiler: true` in the plugin options instead of using the Babel plugin.
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
 # The F&B Restaurant
 
-## Development
+A full-stack restaurant site organized as an npm-workspaces monorepo.
 
-Run the website and local menu API together:
+## Project structure
 
-```bash
-npm run dev
+```text
+the-fb-restaurant/
+├── backend/
+│   ├── data/                 # Legacy menu data imported into MySQL
+│   ├── public/uploads/       # Local development uploads
+│   ├── src/
+│   │   ├── config/
+│   │   ├── db/
+│   │   ├── middleware/
+│   │   ├── models/
+│   │   ├── routes/
+│   │   ├── utils/
+│   │   ├── app.js
+│   │   └── server.js
+│   └── package.json
+├── frontend/
+│   ├── public/
+│   ├── src/
+│   │   ├── api/
+│   │   ├── components/
+│   │   ├── config/
+│   │   └── pages/
+│   ├── index.html
+│   ├── vite.config.js
+│   ├── vercel.json
+│   └── package.json
+├── shared/                   # Shared frontend/backend modules
+├── package.json              # Workspace commands and tooling
+└── .env.example
 ```
 
-- Website: `http://localhost:5173`
+## Local setup (Windows + WampServer)
+
+1. Start MySQL from WampServer.
+2. In phpMyAdmin, create `fb_restaurant` with `utf8mb4` (for example: `CREATE DATABASE fb_restaurant CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;`).
+3. Copy `.env.example` to `.env` and set your MySQL password if needed.
+4. From the repository root, install and start both projects:
+
+   ```powershell
+   npm install
+   npm run dev
+   ```
+
+The API creates the schema and imports `backend/data/menu.json` only when the products table is empty. The source JSON remains unchanged. The local-only fallback admin is `admin` / `123`; change `ADMIN_USERNAME` and `ADMIN_PASSWORD` before exposing the app.
+
+- Customer website: `http://localhost:5173`
 - Admin dashboard: `http://localhost:5173/admin`
-- API: `http://localhost:3001/api`
+- API health: `http://localhost:3001/api/health`
 
-## Admin login
+## Workspace commands
 
-- Username: `admin`
-- Password: `123`
+- `npm run dev` — API and frontend together
+- `npm run dev:frontend` — Vite frontend only
+- `npm run dev:api` — API only
+- `npm start` — start the API
+- `npm run build` — build the frontend into `frontend/dist`
+- `npm run lint` — lint frontend and backend source
 
-Change the default credentials with `ADMIN_PASSWORD` and `ADMIN_USERNAME` before exposing the app outside a trusted local environment. The requested password `123` is weak and should only be used for local testing.
+## API and storage
 
-Menu items and recent activity are stored in `data/menu.json`. Uploaded images are saved in `public/uploads`.
+The Express API is in `backend/src`; it manages menu items, categories, labels, website content, activity, image uploads, and admin sessions. Admin sessions use signed HttpOnly cookies and passwords are bcrypt-hashed. Shared content definitions live in `shared/`.
 
-## Menu organization
+Local uploads are stored in `backend/public/uploads`. For production, set `IMAGE_STORAGE=cloudinary` and configure Cloudinary credentials so uploaded images persist across deployments. Keep `.env` and production credentials out of source control.
 
-Manage food and drink categories separately from the dashboard's **Categories** section. Categories with assigned items cannot be deleted until those items are reassigned. Food items can also have optional special labels; the public menu uses those labels for its highlights and card badges.
+## Deployment
+
+1. Push the repository to GitHub.
+2. On Vercel, use the repository root as the project root. The root `vercel.json` builds the frontend workspace into `frontend/dist` and rewrites client-side routes such as `/admin` to the app. Alternatively, set the project root to `frontend`, use `npm run build` and `dist`, and retain `frontend/vercel.json` for route rewrites.
+3. Deploy the API from the repository root on a Node.js host. Use `npm install` to install workspace dependencies and `npm start` as the start command.
+4. Set Vercel's `VITE_API_BASE_URL` to the deployed backend origin without `/api`, then redeploy the frontend. Configure the API host with `NODE_ENV=production`, `DATABASE_URL` (or the `DB_*` settings), `DB_SSL=true` if required, `ADMIN_USERNAME`, a unique `ADMIN_PASSWORD` of at least 12 characters, a random `JWT_SECRET` of at least 32 characters, `FRONTEND_ORIGINS` set to the frontend origin, and Cloudinary credentials with `IMAGE_STORAGE=cloudinary`.
+5. For reliable admin cookies, use frontend and API hostnames under the same custom domain with `COOKIE_SAME_SITE=lax`. For cross-site hosts, use `COOKIE_SAME_SITE=none`; production cookies are Secure, but some browsers may restrict third-party cookies.
+
+The initial admin is seeded only if that username does not already exist. Changing the environment password later will not reset an existing database account.

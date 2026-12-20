@@ -2,8 +2,6 @@ import { useMemo, useState } from "react";
 import { MenuItemCard } from "../components/MenuItemCard";
 import { MENU_LABELS } from "../config/menuOptions";
 
-const menuFilters = ["All Menu", "Food", "Drinks", ...MENU_LABELS.map(({ value }) => value)];
-
 function itemLabels(item) {
     if (Array.isArray(item.specialLabels)) return item.specialLabels;
     const text = `${item.additionalInfo || ""} ${item.category || ""}`.toLowerCase();
@@ -17,10 +15,12 @@ function itemType(item) {
     return item.menuType || (String(item.category).toLowerCase() === "drinks" ? "Drinks" : "Food");
 }
 
-export function Menu({ onAdd, items = [], loading, error }) {
+export function Menu({ onAdd, items = [], labels = [], loading, error }) {
     const [menuFilter, setMenuFilter] = useState("All Menu");
     const [category, setCategory] = useState("All");
     const [search, setSearch] = useState("");
+    const availableLabels = labels.length ? labels : MENU_LABELS.map(({ value, badge }) => ({ name: value, badge }));
+    const menuFilters = ["All Menu", "Food", "Drinks", ...availableLabels.map(({ name }) => name)];
     const availableItems = items.filter((item) => item.status !== "Unavailable");
     const categories = useMemo(() => ({
         Food: [...new Set(availableItems.filter((item) => itemType(item) === "Food").map((item) => item.category || "Other Food"))],
@@ -34,7 +34,7 @@ export function Menu({ onAdd, items = [], loading, error }) {
             : menuFilter === "Drinks"
                 ? itemType(item) === "Drinks"
                 : true;
-        const labelMatches = !MENU_LABELS.some(({ value }) => value === menuFilter)
+        const labelMatches = !availableLabels.some(({ name }) => name === menuFilter)
             || labels.includes(menuFilter)
             || (menuFilter === "Khmer Food" && String(item.category).toLowerCase() === "khmer food");
         const categoryMatches = category === "All"

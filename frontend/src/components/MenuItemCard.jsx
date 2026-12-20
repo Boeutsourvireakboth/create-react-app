@@ -4,9 +4,11 @@ export function MenuItemCard({ item, onAdd }) {
     const price = Number(item.price || 0);
     const rielPrice = Math.round(price * 4000).toLocaleString("en-US");
     const labels = Array.isArray(item.specialLabels) ? item.specialLabels : [];
-    const visibleBadges = MENU_LABELS
-        .filter(({ value }) => labels.includes(value) || (value === "Khmer Food" && item.category === "Khmer Food"))
-        .slice(0, 2);
+    const visibleBadges = Array.isArray(item.specialLabelBadges) && item.specialLabelBadges.length
+        ? item.specialLabelBadges.slice(0, 2).map(({ name, badge }) => ({ value: name, badge }))
+        : MENU_LABELS
+            .filter(({ value }) => labels.includes(value) || (value === "Khmer Food" && item.category === "Khmer Food"))
+            .slice(0, 2);
 
     return (
         <article className="hideout-food-card">

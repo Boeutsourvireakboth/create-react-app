@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-export function Contact() {
+export function Contact({ content }) {
     const [sent, setSent] = useState(false);
 
     function handleSubmit(event) {
@@ -31,23 +31,23 @@ export function Contact() {
                         <span className="contact-icon" aria-hidden="true">⌖</span>
                         <div>
                             <h2>Visit us</h2>
-                            <p>124 Market Street<br />Siem Reap</p>
-                            <a href="https://maps.google.com/?q=124+Market+Street+Siem+Reap" target="_blank" rel="noreferrer">Get directions →</a>
+                            <p style={{ whiteSpace: "pre-line" }}>{content.contactAddress}</p>
+                            <a href={`https://maps.google.com/?q=${encodeURIComponent(content.contactAddress.replace(/\n/g, " "))}`} target="_blank" rel="noreferrer">Get directions →</a>
                         </div>
                     </div>
                     <div className="contact-item">
                         <span className="contact-icon" aria-hidden="true">◷</span>
                         <div>
                             <h2>Kitchen hours</h2>
-                            <p>Monday–Thursday, 11–9<br />Friday–Sunday, 11–10</p>
+                            <p style={{ whiteSpace: "pre-line" }}>{content.contactHours}</p>
                         </div>
                     </div>
                     <div className="contact-item">
                         <span className="contact-icon" aria-hidden="true">✉</span>
                         <div>
                             <h2>Write or call</h2>
-                            <a href="mailto:hello@thehideoutsr.com">hello@thehideoutsr.com</a>
-                            <a href="tel:+15035550148">+1 (503) 555-0148</a>
+                            <a href={`mailto:${content.contactEmail}`}>{content.contactEmail}</a>
+                            <a href={`tel:${content.contactPhone.replace(/[^\d+]/g, "")}`}>{content.contactPhone}</a>
                         </div>
                     </div>
                 </aside>

@@ -1,7 +1,7 @@
 import { MenuItemCard } from "../components/MenuItemCard";
 import { RouteLink } from "../components/RouteLink";
 import { APP_CONFIG } from "../config/brand";
-export function Home({ navigate, onAdd, items = [], loading, error }) {
+export function Home({ navigate, onAdd, items = [], content, loading, error }) {
     const featured = items.filter((item) => item.status !== "Unavailable").slice(0, 3);
 
     return (
@@ -9,15 +9,15 @@ export function Home({ navigate, onAdd, items = [], loading, error }) {
             <div className="hero">
                 <div className="hero-copy">
                     <p className="section-label">{APP_CONFIG.restaurantName} · Siem Reap</p>
-                    <h1>Welcome to the table.</h1>
+                    <h1>{content.homeHeadline}</h1>
                     <p className="page-intro">
-                        Asian soul, Western ease. Seasonal ingredients, bold flavors, and a relaxed dining room in the heart of the city.
+                        {content.homeIntro}
                     </p>
                     <div className="hero-actions">
                         <RouteLink href="/menu" navigate={navigate} className="button">
                             View the menu
                         </RouteLink>
-                        <span className="open-note"><i /> Open daily, 11–9</span>
+                        <span className="open-note"><i /> {content.openingNote}</span>
                     </div>
                 </div>
                 <div className="hero-photo">
@@ -27,7 +27,7 @@ export function Home({ navigate, onAdd, items = [], loading, error }) {
                     />
                     <div className="hero-note">
                         <span>Today’s special</span>
-                        <strong>Garden flatbread</strong>
+                        <strong>{content.todaySpecial}</strong>
                     </div>
                 </div>
             </div>
