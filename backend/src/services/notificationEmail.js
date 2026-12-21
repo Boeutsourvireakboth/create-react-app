@@ -25,7 +25,11 @@ export async function sendRestaurantNotification({ subject, text, replyTo }) {
             text,
         });
         if (error || !data?.id) {
-            console.error("Restaurant notification email failed:", error?.name || "unknown email API error");
+            console.error("Restaurant notification email failed:", {
+                name: error?.name || "unknown email API error",
+                message: error?.message || null,
+                statusCode: error?.statusCode || null,
+            });
             throw new HttpError(502, "We couldn't send your request right now. Please try again or email the restaurant directly.");
         }
     } catch (error) {
